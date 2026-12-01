@@ -156,7 +156,9 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(errs, [], f"Verification mismatches: {errs}")
             html_txt = out.read_text(encoding="utf-8")
             self.assertIn("s000-dry", html_txt)
-            self.assertIn("search signal", html_txt.lower())
+            self.assertIn("in-run feedback", html_txt.lower())
+            self.assertIn("+0.03 promotion bar", html_txt)
+            self.assertIn("-0.03 max estate drop", html_txt)
             self.assertIn("+0.03", html_txt)
             self.assertIn('id="toggle-baseline"', html_txt)
             self.assertIn('id="baseline-preset"', html_txt)
@@ -455,6 +457,13 @@ class DashboardTests(unittest.TestCase):
             self.assertIn("transform=\"rotate(-40 ", html_txt)
             self.assertIn("grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);", html_txt)
             self.assertIn("min-width: 0;", html_txt)
+            self.assertIn('class="table-wrap sessions-wrap"', html_txt)
+            self.assertIn(".sessions-wrap { max-height: 360px; overflow: auto; }", html_txt)
+            self.assertIn("titleEl.remove();", html_txt)
+            self.assertIn('el.removeAttribute("title");', html_txt)
+            self.assertIn(".charts-grid .card { margin-bottom: 0; display: flex; flex-direction: column; }", html_txt)
+            self.assertIn(".charts-grid .card svg { margin-top: auto; }", html_txt)
+            self.assertIn("legend-dot dot-pass", html_txt)
 
 
 if __name__ == "__main__":

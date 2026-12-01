@@ -670,7 +670,7 @@ def _render_t_chart_svg(sessions: list[dict[str, Any]], header: dict[str, Any]) 
     )
     parts.append(
         f'<text class="ref-label-green" x="{pl + pw - 4}" y="{yf - 5:.2f}" text-anchor="end">'
-        f'+{effect_floor:.2f} effect floor (certify)</text>'
+        f'+{effect_floor:.2f} promotion bar</text>'
     )
 
     yn = y_px(nondeg_floor)
@@ -680,7 +680,7 @@ def _render_t_chart_svg(sessions: list[dict[str, Any]], header: dict[str, Any]) 
     )
     parts.append(
         f'<text class="ref-label-red" x="{pl + pw - 4}" y="{yn + 12:.2f}" text-anchor="end">'
-        f'{nondeg_floor:+.2f} estate floor</text>'
+        f'{nondeg_floor:+.2f} max estate drop</text>'
     )
 
     # T series broken across epochs + CI bars
@@ -906,7 +906,9 @@ code, pre, .mono, .num { font-family: ui-monospace, SFMono-Regular, Menlo, Conso
   min-width: 0;
   max-width: 100%;
 }
-.charts-grid .card { margin-bottom: 0; }
+.charts-grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
+.charts-grid .card .card-head { flex-direction: column; align-items: stretch; gap: 6px; }
+.charts-grid .card svg { margin-top: auto; }
 .card-head {
   display: flex;
   flex-wrap: wrap;
@@ -917,8 +919,21 @@ code, pre, .mono, .num { font-family: ui-monospace, SFMono-Regular, Menlo, Conso
 }
 .tag-v { font-size: 11px; background: #dbeafe; color: #1e40af; padding: 1px 6px; font-weight: 600; }
 .tag-t { font-size: 11px; background: #dcfce7; color: #166534; padding: 1px 6px; font-weight: 600; }
-.controls { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls, .legend-row {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  min-height: 24px;
+}
 .controls label { cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+.legend-item { display: inline-flex; gap: 5px; align-items: center; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.legend-dot.dot-pass { background: var(--green); border: 1.5px solid var(--green); }
+.legend-dot.dot-fail { background: var(--red); border: 1.5px solid var(--red); }
+.legend-dot.dot-dry { background: #ffffff; border: 1.5px solid #64748b; }
 .controls select, .controls input[type="number"] {
   font-size: 12px;
   padding: 2px 6px;
@@ -950,6 +965,8 @@ svg { width: 100%; height: auto; display: block; }
 .empty-msg { font-size: 12px; fill: #64748b; }
 .clickable { cursor: pointer; }
 .table-wrap { overflow-x: auto; max-width: 100%; }
+.sessions-wrap { max-height: 360px; overflow: auto; }
+.sessions-wrap thead th, .events-wrap thead th { position: sticky; top: 0; z-index: 2; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; white-space: nowrap; }
 th { background: #f1f5f9; font-weight: 600; color: #334155; border-top: 1px solid var(--border); }
@@ -1287,18 +1304,19 @@ INLINE_JS = r"""
     });
 
     document.querySelectorAll("#chart-v circle.pt-v").forEach(function (ptNode) {
-      var titleEl = ptNode.querySelector("title");
-      if (!titleEl) return;
-      if (!ptNode.dataset.baseTip) {
-        ptNode.dataset.baseTip = titleEl.textContent;
-      }
       var baseTip = ptNode.dataset.baseTip;
+      if (!baseTip) {
+        var titleEl = ptNode.querySelector("title");
+        baseTip = titleEl ? titleEl.textContent : (ptNode.dataset.tip || "");
+        ptNode.dataset.baseTip = baseTip;
+        if (titleEl) titleEl.remove();
+      }
       var valAttr = ptNode.getAttribute("data-val");
       var vNum = valAttr !== null ? parseFloat(valAttr) : NaN;
       if (active && Number.isFinite(vNum)) {
-        titleEl.textContent = baseTip + " | Δ vs " + baselineLabel + ": " + fmt(vNum - baselineValue, true);
+        ptNode.dataset.tip = baseTip + " | Δ vs " + baselineLabel + ": " + fmt(vNum - baselineValue, true);
       } else {
-        titleEl.textContent = baseTip;
+        ptNode.dataset.tip = baseTip;
       }
     });
 
@@ -1443,6 +1461,10 @@ INLINE_JS = r"""
   });
 
   document.querySelectorAll(".event-row").forEach(function (el) {
+    if (el.hasAttribute("title")) {
+      el.dataset.tip = el.getAttribute("title") || "";
+      el.removeAttribute("title");
+    }
     el.addEventListener("click", function () {
       currentEventIdx = el.getAttribute("data-event-idx");
       var sid = el.getAttribute("data-session");
@@ -1450,14 +1472,19 @@ INLINE_JS = r"""
       highlightSelection();
       renderInspector();
     });
-    el.addEventListener("mousemove", function (ev) { showTooltip(ev, el.getAttribute("title")); });
+    el.addEventListener("mousemove", function (ev) { showTooltip(ev, el.dataset.tip || ""); });
     el.addEventListener("mouseleave", hideTooltip);
   });
 
   document.querySelectorAll("svg .pt").forEach(function (pt) {
+    var titleEl = pt.querySelector("title");
+    if (titleEl) {
+      pt.dataset.baseTip = titleEl.textContent || "";
+      pt.dataset.tip = pt.dataset.baseTip;
+      titleEl.remove();
+    }
     pt.addEventListener("mousemove", function (ev) {
-      var titleEl = pt.querySelector("title");
-      showTooltip(ev, titleEl ? titleEl.textContent : "");
+      showTooltip(ev, pt.dataset.tip || "");
     });
     pt.addEventListener("mouseleave", hideTooltip);
   });
@@ -1476,10 +1503,15 @@ INLINE_JS = r"""
   var presetSel = document.getElementById("baseline-preset");
   var valInput = document.getElementById("baseline-value");
   if (toggleBase && presetSel && valInput) {
+    function syncCustomInputVisibility() {
+      var showCustom = baselineEnabled && presetSel.value === "custom";
+      valInput.style.display = showCustom ? "" : "none";
+    }
     toggleBase.addEventListener("change", function () {
       baselineEnabled = toggleBase.checked;
       presetSel.disabled = !baselineEnabled;
       valInput.disabled = !baselineEnabled;
+      syncCustomInputVisibility();
       updateBaselineUI();
     });
     presetSel.addEventListener("change", function () {
@@ -1493,6 +1525,8 @@ INLINE_JS = r"""
         var parsed = parseFloat(valInput.value);
         baselineValue = Number.isFinite(parsed) ? parsed : NaN;
       }
+      syncCustomInputVisibility();
+      if (pid === "custom" && baselineEnabled) valInput.focus();
       updateBaselineUI();
     });
     valInput.addEventListener("input", function () {
@@ -1500,8 +1534,10 @@ INLINE_JS = r"""
       baselineLabel = "Custom";
       var parsed = parseFloat(valInput.value);
       baselineValue = Number.isFinite(parsed) ? parsed : NaN;
+      syncCustomInputVisibility();
       updateBaselineUI();
     });
+    syncCustomInputVisibility();
   }
 
   highlightSelection();
@@ -1602,8 +1638,8 @@ def render_dashboard_html(data: dict[str, Any]) -> str:
   <div class="card">
     <div class="card-head">
       <div>
-        <h2>Validation V <span class="tag-v">search signal — optimistic</span></h2>
-        <div class="sub">Composite &amp; per-estate V lift (never merged with T; lines break at epoch boundaries)</div>
+        <h2>Validation (V) &mdash; PR-AUC Lift <span class="tag-v">in-run feedback &middot; optimistic</span></h2>
+        <div class="sub">Absolute PR-AUC above prevalence (3-estate mean + per-estate curves); broken at epoch split refreshes</div>
       </div>
       <div class="controls">
         <label><input type="checkbox" checked data-toggle-series="v_lift_AirHitam"><span style="color:#0f766e">AirHitam</span></label>
@@ -1612,7 +1648,7 @@ def render_dashboard_html(data: dict[str, Any]) -> str:
         <span class="ctrl-sep">|</span>
         <label><input type="checkbox" id="toggle-baseline" checked><span style="color:#b45309">Baseline</span></label>
         <select id="baseline-preset" aria-label="Comparison baseline preset">{"".join(preset_opts)}</select>
-        <input type="number" id="baseline-value" step="0.001" value="{default_base_val:.6f}" aria-label="Custom baseline V lift">
+        <input type="number" id="baseline-value" step="0.001" value="{default_base_val:.6f}" aria-label="Custom baseline V lift" style="display:none">
       </div>
     </div>
     {chart_v}
@@ -1621,10 +1657,14 @@ def render_dashboard_html(data: dict[str, Any]) -> str:
   <div class="card">
     <div class="card-head">
       <div>
-        <h2>Certification T <span class="tag-t">certified — host-only gate</span></h2>
-        <div class="sub">Paired composite T &Delta;PR-AUC vs incumbent with bootstrap CI &amp; <strong>+0.03</strong> effect floor</div>
+        <h2>Held-Out Test (T) &mdash; Gain Over Incumbent <span class="tag-t">sealed &middot; promotion gate</span></h2>
+        <div class="sub">Paired 3-estate &Delta;PR-AUC vs. incumbent (block-bootstrap CI); promotion requires &Delta; &ge; <strong>+0.03</strong>, CI &gt; 0, &ge; 2 estates up, none &lt; -0.03</div>
       </div>
-      <div class="sub">Hollow circle = dry session</div>
+      <div class="legend-row" aria-label="Test gate marker legend">
+        <span class="legend-item"><span class="legend-dot dot-pass"></span>Pass</span>
+        <span class="legend-item"><span class="legend-dot dot-fail"></span>Fail</span>
+        <span class="legend-item"><span class="legend-dot dot-dry"></span>Dry run</span>
+      </div>
     </div>
     {chart_t}
   </div>
@@ -1635,7 +1675,7 @@ def render_dashboard_html(data: dict[str, Any]) -> str:
     <h2>Sessions</h2>
     <div class="sub">Click any row or chart point to inspect per-estate metrics, gate verdict, <code>HANDOFF.md</code>, and <code>REPORT.md</code></div>
   </div>
-  <div class="table-wrap">
+  <div class="table-wrap sessions-wrap">
     <table id="sessions-table">
       <thead>
         <tr>
