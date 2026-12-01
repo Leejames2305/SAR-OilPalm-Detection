@@ -189,7 +189,8 @@ class McpWiringTests(unittest.TestCase):
             self.assertTrue((env_dir / "sidecar" / "incumbent" / "datasets").is_dir())
 
             df_text = sidecar_df.read_text()
-            self.assertIn("FROM localhost/agentrsi-sealed:epoch1", df_text)
+            expected_sealed = str(yaml.safe_load((AGENT_ROOT / "config" / "verifier.yaml").read_text())["sealed_base_image"])
+            self.assertIn(f"FROM {expected_sealed}", df_text)
             self.assertIn("mkdir -p /var/log/agentrsi-verifier && touch /var/log/agentrsi-verifier/queries.jsonl", df_text)
             self.assertIn("COPY incumbent/ /opt/agentrsi/incumbent/", df_text)
 

@@ -74,18 +74,21 @@ def render_reference_sessions_section(
     if not ref_session_dirs:
         return ""
 
+    current_epoch = int(lineage.get("epoch", 1))
     lines = [
         "",
         "### Reference Sessions (`/app/prior/ref_sessions/<session_id>/`)",
         "",
         "Additional prior sessions staged for comparison/synthesis (each directory includes available `HANDOFF.md`, `REPORT.md`, and `submission/`):",
         "",
-        "| Session | Promoted | Verified V Lift | Δ Incumbent | Δ Coords | AirHitam V | Palong V | Serting V | Staged Artifacts |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Session | Epoch | Promoted | Verified V Lift | Δ Incumbent | Δ Coords | AirHitam V | Palong V | Serting V | Staged Artifacts |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for ref_dir in ref_session_dirs:
         sid = ref_dir.name
         smeta = (lineage.get("sessions") or {}).get(sid, {})
+        ref_epoch = int(smeta.get("epoch", current_epoch))
+        epoch_tag = f"`E{ref_epoch}`" if ref_epoch == current_epoch else f"`E{ref_epoch} (prior split)`"
         promoted = bool(smeta.get("promoted"))
         reward_path = ref_dir / "reward.json"
         if reward_path.exists():
@@ -109,7 +112,7 @@ def render_reference_sessions_section(
             staged.append("`submission/`")
         staged_str = ", ".join(staged) if staged else "none"
         lines.append(
-            f"| `{sid}` | `{promoted}` | {v_score} | {v_inc} | {v_crd} | {v_ah} | {v_pa} | {v_se} | {staged_str} |"
+            f"| `{sid}` | {epoch_tag} | `{promoted}` | {v_score} | {v_inc} | {v_crd} | {v_ah} | {v_pa} | {v_se} | {staged_str} |"
         )
     return "\n".join(lines)
 
@@ -123,10 +126,21 @@ def render_handoff_section(
     inc = lineage.get("incumbent", {})
     inc_id = inc.get("id", "starter")
     inc_v = float(inc.get("v_score", 0.0))
+    current_epoch = int(lineage.get("epoch", 1))
+    inc_per_est = inc.get("per_estate_v_lift") or {}
+    inc_est_note = ""
+    if inc_per_est:
+        inc_est_str = ", ".join(
+            f"{e} `{float(inc_per_est[e]):+.6f}`"
+            for e in ("AirHitam", "Palong", "Serting")
+            if e in inc_per_est
+        )
+        if inc_est_str:
+            inc_est_note = f" — {inc_est_str}"
     lines = [
         "## Handoff From Previous Session",
-        f"- **Current incumbent:** `{inc_id}` (verified composite V lift `{inc_v:+.6f}`)",
-        f"- **T attempts used:** `{lineage.get('t_attempts_used', 0)} / {lineage.get('t_attempt_budget', 20)}` (Epoch `{lineage.get('epoch', 1)}`)",
+        f"- **Current incumbent (Epoch `{current_epoch}`):** `{inc_id}` (verified Epoch `{current_epoch}` composite V lift `{inc_v:+.6f}`{inc_est_note})",
+        f"- **T attempts used:** `{lineage.get('t_attempts_used', 0)} / {lineage.get('t_attempt_budget', 20)}` (Epoch `{current_epoch}`)",
     ]
 
     if prev_session_dir is None or not prev_session_dir.exists():
@@ -143,8 +157,15 @@ def render_handoff_section(
     prev_id = prev_session_dir.name
     prev_meta = lineage.get("sessions", {}).get(prev_id, {})
     was_promoted = bool(prev_meta.get("promoted"))
+    prev_epoch = int(prev_meta.get("epoch", current_epoch))
 
-    lines.append(f"- **Previous session (`{prev_id}`):** promoted = `{was_promoted}`")
+    if prev_epoch != current_epoch:
+        lines.append(
+            f"- **Previous session (`{prev_id}`):** Epoch `{prev_epoch}` (prior split; promoted = `{was_promoted}` — "
+            f"**Epoch `{prev_epoch}` V scores below are NOT directly comparable to Epoch `{current_epoch}` V!**)"
+        )
+    else:
+        lines.append(f"- **Previous session (`{prev_id}`):** promoted = `{was_promoted}`")
     if meta_path.exists():
         try:
             meta = json.loads(meta_path.read_text())

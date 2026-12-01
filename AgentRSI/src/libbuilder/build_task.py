@@ -1,6 +1,7 @@
 """Allowlist task builder: renders tasks/<session_id>/ from templates, agent_view, rasters, and prior."""
 from __future__ import annotations
 
+import csv
 import os
 import re
 import shutil
@@ -32,16 +33,76 @@ def infer_lens_from_session_id(session_id: str, lenses_dir: Path) -> str | None:
 
 
 def next_session_seq(lineage: dict[str, Any], sessions_root: Path | None = None) -> int:
-    """Return next sequential session number (min 1) across lineage and sessions/ directories."""
-    max_seq = 0
-    names: set[str] = set((lineage.get("sessions") or {}).keys())
+    """Return next sequential session number (min 1) within the active epoch."""
+    current_epoch = int(lineage.get("epoch", 1))
+    recorded = lineage.get("sessions") or {}
+    older_epoch_names: set[str] = {
+        name
+        for name, meta in recorded.items()
+        if int(meta.get("epoch", current_epoch)) < current_epoch
+    }
+    names: set[str] = {
+        name
+        for name, meta in recorded.items()
+        if int(meta.get("epoch", current_epoch)) == current_epoch
+    }
     if sessions_root is not None and sessions_root.exists():
-        names.update(p.name for p in sessions_root.iterdir() if p.is_dir())
+        for p in sessions_root.iterdir():
+            if p.is_dir() and p.name not in older_epoch_names:
+                names.add(p.name)
+    max_seq = 0
     for name in names:
         m = SESSION_SEQ_RE.search(name)
         if m:
             max_seq = max(max_seq, int(m.group(1)))
     return max_seq + 1
+
+
+def _summarize_agent_view(data_dir: Path) -> tuple[str, str]:
+    """Build exact L_labelled.csv and unlabelled.csv summary bullets for instruction.md."""
+    l_path = data_dir / "L_labelled.csv"
+    u_path = data_dir / "unlabelled.csv"
+    estates = ("AirHitam", "Palong", "Serting")
+
+    l_counts: dict[str, dict[str, int]] = {e: {"Healthy": 0, "Unhealthy": 0, "Middle": 0} for e in estates}
+    l_rows = 0
+    with l_path.open(newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        l_cols = len(reader.fieldnames or [])
+        for row in reader:
+            l_rows += 1
+            est = row.get("estate", "")
+            lbl = row.get("label", "")
+            if est in l_counts and lbl in l_counts[est]:
+                l_counts[est][lbl] += 1
+
+    u_counts: dict[str, int] = {e: 0 for e in estates}
+    u_rows = 0
+    with u_path.open(newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        u_cols = len(reader.fieldnames or [])
+        for row in reader:
+            u_rows += 1
+            est = row.get("estate", "")
+            if est in u_counts:
+                u_counts[est] += 1
+
+    l_est_str = ", ".join(
+        f"`{e}` ({l_counts[e]['Healthy']:,} `Healthy`, {l_counts[e]['Unhealthy']:,} `Unhealthy`, {l_counts[e]['Middle']:,} `Middle`)"
+        for e in estates
+    )
+    u_est_str = "; ".join(f"`{e}`: {u_counts[e]:,}" for e in estates)
+    l_line = (
+        f"`/app/data/L_labelled.csv` — {l_rows:,} rows × {l_cols} columns, 0 NaNs. "
+        f"Per-estate class counts: {l_est_str}."
+    )
+    u_line = (
+        f"`/app/data/unlabelled.csv` — {u_rows:,} rows × {u_cols} columns, 0 NaNs ({u_est_str}). "
+        "Identical feature columns and no `label` column. Trees come from 80 m square spatial blocks "
+        "completely disjoint from `/app/data/L_labelled.csv`. Unmarked `Middle` trees are present in "
+        "`Palong` and `Serting` and are excluded before metric scoring."
+    )
+    return l_line, u_line
 
 
 def make_session_id(seq: int, lens: str, *, date_str: str | None = None) -> str:
@@ -83,7 +144,7 @@ def _copy_incumbent_bundle(
         if item.is_file() and item.name != "__pycache__" and not item.name.endswith(".pyc"):
             shutil.copyfile(item, dst_submission / item.name)
             if copy_solution_to is not None and (
-                item.name in ("pipeline.py", "requirements.txt") or item.suffix == ".py"
+                item.name in ("pipeline.py", "requirements.txt") or item.suffix in (".py", ".json", ".yaml", ".yml")
             ):
                 shutil.copyfile(item, copy_solution_to / item.name)
     if not (dst_submission / "requirements.txt").exists():
@@ -457,11 +518,14 @@ def build_task(
             },
         )
     )
+    l_data_summary, u_data_summary = _summarize_agent_view(data_dst)
     (task_dir / "instruction.md").write_text(
         _render_template(
             (templates_dir / "instruction_base.md").read_text(),
             {
                 "SESSION_ID": session_id,
+                "L_DATA_SUMMARY": l_data_summary,
+                "U_DATA_SUMMARY": u_data_summary,
                 "AGENT_TIMEOUT_SEC": str(agent_timeout),
                 "AGENT_CPUS": str(agent_cpus),
                 "AGENT_MEMORY_MB": str(agent_memory_mb),
@@ -502,8 +566,10 @@ def build_task(
         "#!/bin/sh\n"
         "set -eu\n"
         "mkdir -p /app/submission /app/report /app/datasets\n"
-        "cp /solution/*.py /app/submission/\n"
-        "cp /solution/requirements.txt /app/submission/requirements.txt\n"
+        "for f in /solution/*; do\n"
+        '  [ "$(basename "$f")" = "solve.sh" ] && continue\n'
+        '  cp "$f" /app/submission/\n'
+        "done\n"
     )
     os.chmod(solve_sh, 0o755)
 

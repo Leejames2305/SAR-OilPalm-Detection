@@ -268,15 +268,20 @@ class BuilderCollectorTests(unittest.TestCase):
         self.assertIsNone(infer_lens_from_session_id("s000-dry", lenses_dir))
 
         lin = default_lineage(self.split_cfg, self.verifier_cfg)
-        lin["sessions"]["s000-dry"] = {"epoch": 1}
+        cur_ep = int(lin["epoch"])
+        lin["sessions"]["s000-dry"] = {"epoch": cur_ep}
         self.assertEqual(next_session_seq(lin), 1)
         sid1 = make_session_id(next_session_seq(lin), "open", date_str="261123")
         self.assertEqual(sid1, "261123-s001-open")
 
-        lin["sessions"][sid1] = {"epoch": 1}
+        lin["sessions"][sid1] = {"epoch": cur_ep}
         self.assertEqual(next_session_seq(lin), 2)
         sid2 = make_session_id(next_session_seq(lin), "ablation", date_str="261123")
         self.assertEqual(sid2, "261123-s002-ablation")
+
+        # Advancing to a new epoch resets sequential numbering cleanly to s001
+        lin["epoch"] = cur_ep + 1
+        self.assertEqual(next_session_seq(lin), 1)
 
         with tempfile.TemporaryDirectory() as td:
             out_root = Path(td) / "tasks"

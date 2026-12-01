@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "epoch": 1,
-  "split_sha256": "26f34d4d8e0159e53985fce735adf410e0cae392d7f1cb8aded8a7490cd0e2ed",
-  "t_attempts_used": 12,
+  "epoch": 2,
+  "split_sha256": "33a6f5fe8a18e90acf4fa69781ac6ab4e1ef37131ded1d64443bd57751ea0f4a",
+  "t_attempts_used": 0,
   "t_attempt_budget": 20,
   "kill_switch": false,
   "daily_spend_usd": {
@@ -12,14 +12,14 @@
     "2026-11-27": 11.618195
   },
   "incumbent": {
-    "id": "261124-s001-open",
-    "source_dir": "sessions/261124-s001-open/submission",
-    "epoch": 1,
-    "v_score": 0.11875051189920605,
+    "id": "261127-s016-open",
+    "source_dir": "sessions/261127-s016-open/submission",
+    "epoch": 2,
+    "v_score": 0.17835326453264495,
     "per_estate_v_lift": {
-      "AirHitam": 0.03702768808911442,
-      "Palong": 0.2533059847191584,
-      "Serting": 0.06591786288934534
+      "AirHitam": 0.07207103608648166,
+      "Palong": 0.3054249950713791,
+      "Serting": 0.15756376244007408
     }
   },
   "epochs": [
@@ -27,6 +27,13 @@
       "epoch": 1,
       "split_sha256": "26f34d4d8e0159e53985fce735adf410e0cae392d7f1cb8aded8a7490cd0e2ed",
       "started_at": "2026-11-23T05:29:04+00:00"
+    },
+    {
+      "epoch": 2,
+      "split_sha256": "33a6f5fe8a18e90acf4fa69781ac6ab4e1ef37131ded1d64443bd57751ea0f4a",
+      "started_at": "2026-12-01T03:36:00+00:00",
+      "initial_incumbent": "261127-s016-open",
+      "notes": "Epoch 2 direction shift: unified pipeline + bounded per-estate hyperparameter profiles; fresh 80m split seed=20261201"
     }
   ],
   "sessions": {

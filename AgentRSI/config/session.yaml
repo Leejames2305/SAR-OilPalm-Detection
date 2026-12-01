@@ -1,6 +1,6 @@
 focus_lens: open
 agent: codex
-model: gpt-6.1-terra
+model: gpt-6.1-sol
 agent_timeout_sec: 14400
 verifier_timeout_sec: 3600
 agent_cpus: 6
