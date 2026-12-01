@@ -1,0 +1,19 @@
+{
+  "session_id": "261201-s001-open",
+  "job_id": "2026-12-01__11-40-56",
+  "trial_name": "261201-s001-open__q3foFy3",
+  "parent_id": "261127-s016-open",
+  "dry_session": false,
+  "agent": "codex",
+  "model": "gpt-6.1-sol",
+  "started_at": "2026-12-01T03:41:03.543443Z",
+  "finished_at": "2026-12-01T04:21:56.115308Z",
+  "cost_usd": 2.898297999999999,
+  "n_input_tokens": 15501056,
+  "n_cache_tokens": 15234560,
+  "n_output_tokens": 84185,
+  "exception_info": null,
+  "smells": [],
+  "handoff_missing_sections": [],
+  "inrun_queries_used": 5
+}

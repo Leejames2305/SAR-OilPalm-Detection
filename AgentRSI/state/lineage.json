@@ -2,20 +2,21 @@
   "schema_version": 1,
   "epoch": 2,
   "split_sha256": "33a6f5fe8a18e90acf4fa69781ac6ab4e1ef37131ded1d64443bd57751ea0f4a",
-  "t_attempts_used": 0,
+  "t_attempts_used": 1,
   "t_attempt_budget": 20,
   "kill_switch": false,
   "daily_spend_usd": {
     "2026-11-23": 0.012239,
     "2026-11-24": 1.829948,
     "2026-11-25": 8.427393,
-    "2026-11-27": 11.618195
+    "2026-11-27": 11.618195,
+    "2026-12-01": 2.898298
   },
   "incumbent": {
     "id": "261127-s016-open",
     "source_dir": "sessions/261127-s016-open/submission",
     "epoch": 2,
-    "v_score": 0.17835326453264495,
+    "v_score": 0.17835326453264494,
     "per_estate_v_lift": {
       "AirHitam": 0.07207103608648166,
       "Palong": 0.3054249950713791,
@@ -325,6 +326,23 @@
       "promoted": false,
       "cost_usd": 1.419766,
       "collected_at": "2026-11-27T10:33:22+00:00"
+    },
+    "261201-s001-open": {
+      "session_id": "261201-s001-open",
+      "job_id": "2026-12-01__11-40-56",
+      "parent_id": "261127-s016-open",
+      "epoch": 2,
+      "dry_session": false,
+      "status": "ok",
+      "submission_valid": true,
+      "v_score": 0.18885551002662915,
+      "v_delta_vs_incumbent": 0.010502245493984217,
+      "gate_passed": false,
+      "t_comp_delta": -0.002197666592002656,
+      "t_ci_low": -0.01759189684407571,
+      "promoted": false,
+      "cost_usd": 2.898297999999999,
+      "collected_at": "2026-12-01T04:22:16+00:00"
     }
   }
 }
