@@ -1,0 +1,159 @@
+{
+  "epoch": 2,
+  "split_sha256": "33a6f5fe8a18e90acf4fa69781ac6ab4e1ef37131ded1d64443bd57751ea0f4a",
+  "status": "ok",
+  "submission_valid": true,
+  "error": null,
+  "gate_passed": false,
+  "gate": {
+    "passed": false,
+    "comp_delta": 0.029762641913379972,
+    "comp_ci_low": -0.027220907285506024,
+    "effect_floor": 0.03,
+    "non_degradation_floor": -0.03,
+    "min_improved_estates": 2,
+    "n_improved_estates": 3,
+    "worst_estate": "Palong",
+    "worst_estate_delta": 0.004961754795516082,
+    "failed_reasons": [
+      "composite CI lower bound -0.027221 <= 0.0",
+      "composite delta +0.029763 < effect floor +0.0300"
+    ]
+  },
+  "composite": {
+    "comp_delta": 0.029762641913379972,
+    "ci_low": -0.027220907285506024,
+    "ci_high": 0.06987269452082188,
+    "delta_vs_coords": 0.2118542363538797,
+    "n_valid_draws": 1000,
+    "n_requested_draws": 1000
+  },
+  "estates": {
+    "AirHitam": {
+      "cand_metrics": {
+        "pr_auc": 0.1641126928589759,
+        "prevalence": 0.07250755287009064,
+        "pr_auc_lift": 0.09160513998888525,
+        "recall_at_25": 0.5416666666666666,
+        "enrichment_top10": 2.5,
+        "roc_auc": 0.6844801845819761,
+        "n_scored": 662,
+        "n_pos": 48
+      },
+      "incumbent_metrics": {
+        "pr_auc": 0.15740884142889547,
+        "prevalence": 0.07250755287009064,
+        "pr_auc_lift": 0.08490128855880483,
+        "recall_at_25": 0.5208333333333334,
+        "enrichment_top10": 2.9166666666666665,
+        "roc_auc": 0.6996810532030402,
+        "n_scored": 662,
+        "n_pos": 48
+      },
+      "coords_metrics": {
+        "pr_auc": 0.14690304305358207,
+        "prevalence": 0.07250755287009064,
+        "pr_auc_lift": 0.07439549018349143,
+        "recall_at_25": 0.5416666666666666,
+        "enrichment_top10": 2.708333333333333,
+        "roc_auc": 0.6651397937024974,
+        "n_scored": 662,
+        "n_pos": 48
+      },
+      "delta_vs_incumbent": {
+        "delta": 0.006703851430080426,
+        "ci_low": -0.026219053906591183,
+        "ci_high": 0.03705752354130991
+      },
+      "delta_vs_coords": {
+        "delta": 0.01720964980539383,
+        "ci_low": -0.07735652210788391,
+        "ci_high": 0.1069565282596168
+      }
+    },
+    "Palong": {
+      "cand_metrics": {
+        "pr_auc": 0.44210224464188225,
+        "prevalence": 0.054474708171206226,
+        "pr_auc_lift": 0.38762753647067605,
+        "recall_at_25": 0.8571428571428571,
+        "enrichment_top10": 6.190476190476191,
+        "roc_auc": 0.9036514468613234,
+        "n_scored": 771,
+        "n_pos": 42
+      },
+      "incumbent_metrics": {
+        "pr_auc": 0.43714048984636616,
+        "prevalence": 0.054474708171206226,
+        "pr_auc_lift": 0.38266578167515997,
+        "recall_at_25": 0.8571428571428571,
+        "enrichment_top10": 6.690476190476192,
+        "roc_auc": 0.914331439022797,
+        "n_scored": 771,
+        "n_pos": 42
+      },
+      "coords_metrics": {
+        "pr_auc": 0.11514928590361272,
+        "prevalence": 0.054474708171206226,
+        "pr_auc_lift": 0.06067457773240649,
+        "recall_at_25": 0.47619047619047616,
+        "enrichment_top10": 1.6666666666666665,
+        "roc_auc": 0.62793128225227,
+        "n_scored": 771,
+        "n_pos": 42
+      },
+      "delta_vs_incumbent": {
+        "delta": 0.004961754795516082,
+        "ci_low": -0.10152766267567578,
+        "ci_high": 0.08908426531924478
+      },
+      "delta_vs_coords": {
+        "delta": 0.3269529587382695,
+        "ci_low": 0.1482430394770773,
+        "ci_high": 0.4384436613182184
+      }
+    },
+    "Serting": {
+      "cand_metrics": {
+        "pr_auc": 0.37592252459298314,
+        "prevalence": 0.09090909090909091,
+        "pr_auc_lift": 0.2850134336838922,
+        "recall_at_25": 0.6808510638297872,
+        "enrichment_top10": 3.617021276595745,
+        "roc_auc": 0.8306020823902217,
+        "n_scored": 517,
+        "n_pos": 47
+      },
+      "incumbent_metrics": {
+        "pr_auc": 0.29830020507843974,
+        "prevalence": 0.09090909090909091,
+        "pr_auc_lift": 0.20739111416934883,
+        "recall_at_25": 0.6595744680851063,
+        "enrichment_top10": 3.5531914893617027,
+        "roc_auc": 0.7928927116342236,
+        "n_scored": 517,
+        "n_pos": 47
+      },
+      "coords_metrics": {
+        "pr_auc": 0.08452242407500735,
+        "prevalence": 0.09090909090909091,
+        "pr_auc_lift": -0.006386666834083565,
+        "recall_at_25": 0.2393617021276596,
+        "enrichment_top10": 0.42553191489361697,
+        "roc_auc": 0.472883657763694,
+        "n_scored": 517,
+        "n_pos": 47
+      },
+      "delta_vs_incumbent": {
+        "delta": 0.0776223195145434,
+        "ci_low": -0.018261687925414688,
+        "ci_high": 0.16467008218546303
+      },
+      "delta_vs_coords": {
+        "delta": 0.2914001005179758,
+        "ci_low": 0.07807450662347237,
+        "ci_high": 0.4432334489997095
+      }
+    }
+  }
+}

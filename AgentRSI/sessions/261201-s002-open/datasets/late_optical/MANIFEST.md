@@ -1,0 +1,5 @@
+# Within-year and year-matched optical stress windows
+
+Identical source, indices, mask, fallback, projection and40m contrasts as temporal_optical. Windows January1–April15, May15–August15, August15–November15 for2025 and2026. The recent window uses imagery through2026-11-14; retrospective screening covariates, not a forecast of future disease. Never claim prospective validity before the acquisition window ends. Reproduce extract.py, which imports the shared extraction functions from datasets/temporal_optical/extract.py. No labels, trained scores or target-derived selection in extraction. Features permit recent−mid change, within-year acceleration, year-over-year change and season-corrected change; these transformations are computed in the model using covariates only. No evidence these are specific to Ganoderma.
+
+Table audit: {"rows": 7220, "columns": 93, "nan": 0, "duplicate_keys": 0, "sha256": "4be90d8424683df5e0539053b0243027305f3682a2be079fb0c8a9dc6dd3ac5a"}. Exact unrounded input keys; all7,220trees covered; no forbidden columns.
