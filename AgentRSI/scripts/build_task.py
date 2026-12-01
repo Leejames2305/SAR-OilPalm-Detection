@@ -41,6 +41,12 @@ def main() -> None:
         default=None,
         help="Optional Markdown file with researcher guidance injected into instruction.md and /app/prior/user_prompt.md (must remain strictly T-free)",
     )
+    ap.add_argument(
+        "--include-legacy-prior",
+        action="store_true",
+        default=False,
+        help="Opt-in: stage legacy pre-AgentRSI docs (MainChecklist.md, POCReport/, Plan-GEECatalogSurvey.md) under /app/prior/",
+    )
     ap.add_argument("--timeout", type=int, default=None, help="Override agent timeout_sec")
     ap.add_argument("--agent-cpus", type=int, default=None, help="Override agent container CPUs")
     ap.add_argument("--agent-memory-mb", type=int, default=None, help="Override agent container memory (MB)")
@@ -107,6 +113,7 @@ def main() -> None:
         ref_sessions=args.ref_sessions,
         datasets_from=args.datasets_from,
         user_prompt=args.user_prompt,
+        include_legacy_prior=args.include_legacy_prior,
         timeout_override=args.timeout,
         agent_cpus_override=args.agent_cpus,
         agent_memory_mb_override=args.agent_memory_mb,

@@ -246,6 +246,7 @@ def build_task(
     ref_sessions: list[str] | None = None,
     datasets_from: str | None = None,
     user_prompt: Path | str | None = None,
+    include_legacy_prior: bool = False,
     timeout_override: int | None = None,
     agent_cpus_override: int | None = None,
     agent_memory_mb_override: int | None = None,
@@ -319,11 +320,10 @@ def build_task(
     data_dst = env_dir / "data"
     rasters_dst = env_dir / "rasters"
     prior_dst = env_dir / "prior"
-    poc_dst = prior_dst / "POCReport"
     inc_dst = env_dir / "incumbent"
     tests_dst = task_dir / "tests"
     sol_dst = task_dir / "solution"
-    for d in (data_dst, rasters_dst, poc_dst, inc_dst, tests_dst, sol_dst):
+    for d in (data_dst, rasters_dst, prior_dst, inc_dst, tests_dst, sol_dst):
         d.mkdir(parents=True, exist_ok=True)
 
     # 1. Allowlisted agent_view CSVs (L + merged unlabelled V+T)
@@ -342,14 +342,17 @@ def build_task(
     for tif in tifs:
         shutil.copyfile(tif, rasters_dst / tif.name)
 
-    # 3. Allowlisted prior docs (never Plan-AgentRSI.md or raw labels)
-    poc_dir = repo_root / "docs" / "POCReport"
-    for md in sorted(poc_dir.glob("*.md")):
-        shutil.copyfile(md, poc_dst / md.name)
-    for doc_name in ("MainChecklist.md", "Plan-GEECatalogSurvey.md"):
-        doc_src = repo_root / "docs" / "AgentPlan" / doc_name
-        if doc_src.exists():
-            shutil.copyfile(doc_src, prior_dst / doc_name)
+    # 3. Allowlisted prior docs (legacy pre-AgentRSI POC docs are opt-in only; never Plan-AgentRSI.md or raw labels)
+    if include_legacy_prior:
+        poc_dst = prior_dst / "POCReport"
+        poc_dst.mkdir(parents=True, exist_ok=True)
+        poc_dir = repo_root / "docs" / "POCReport"
+        for md in sorted(poc_dir.glob("*.md")):
+            shutil.copyfile(md, poc_dst / md.name)
+        for doc_name in ("MainChecklist.md", "Plan-GEECatalogSurvey.md"):
+            doc_src = repo_root / "docs" / "AgentPlan" / doc_name
+            if doc_src.exists():
+                shutil.copyfile(doc_src, prior_dst / doc_name)
     handoff_fallback = find_latest_handoff_path(prev_session_dir, lineage)
     if handoff_fallback is not None:
         shutil.copyfile(handoff_fallback[1], prior_dst / "prev_HANDOFF.md")
@@ -383,6 +386,8 @@ def build_task(
             )
     if user_prompt_path is not None:
         shutil.copyfile(user_prompt_path, prior_dst / "user_prompt.md")
+    if not any(prior_dst.iterdir()):
+        (prior_dst / ".keep").write_text("")
 
     # 4. Current incumbent pipeline (in /app/incumbent, solution/ for oracle, and tests/incumbent for verifier)
     for item in sorted(incumbent_dir.iterdir()):

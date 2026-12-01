@@ -168,8 +168,10 @@ class BuilderCollectorTests(unittest.TestCase):
             self.assertTrue((env_dir / "data" / "unlabelled.csv").exists())
             self.assertFalse((env_dir / "data" / "V_unlabelled.csv").exists())
             self.assertEqual(len(list((env_dir / "rasters").glob("*.tif"))), 19)
-            self.assertTrue((env_dir / "prior" / "MainChecklist.md").exists())
-            self.assertTrue((env_dir / "prior" / "Plan-GEECatalogSurvey.md").exists())
+            # Legacy pre-AgentRSI POC docs must NOT be staged by default
+            self.assertFalse((env_dir / "prior" / "MainChecklist.md").exists())
+            self.assertFalse((env_dir / "prior" / "Plan-GEECatalogSurvey.md").exists())
+            self.assertFalse((env_dir / "prior" / "POCReport").exists())
             self.assertTrue((tdir / "tests" / "incumbent" / "submission" / "pipeline.py").exists())
             self.assertTrue((tdir / "tests" / "incumbent" / "datasets").is_dir())
             self.assertFalse((env_dir / "prior" / "Plan-AgentRSI.md").exists())
@@ -179,12 +181,25 @@ class BuilderCollectorTests(unittest.TestCase):
             instr = raw_instr.lower()
             self.assertNotIn("gate_passed", instr)
             self.assertNotIn("certification", instr)
+            self.assertNotIn("mainchecklist.md", instr)
+            self.assertNotIn("pocreport", instr)
             self.assertNotRegex(raw_instr, r"\{\{[A-Z0-9_]+\}\}")
             self.assertIn("You have 600 seconds to complete this task.", raw_instr)
             self.assertIn("`Pd` (double-bounce), 2: `Pv` (volume), 3: `Ps` (surface), 4: `Pc` (helix)", raw_instr)
             self.assertIn("`xgboost`, `lightgbm`, `geopandas`, or `rasterio`", raw_instr)
             self.assertIn("4 CPUs, 4096 MB RAM, 300 s per estate", raw_instr)
             self.assertFalse((env_dir / "prior" / "prev_submission").exists())
+
+            # Opt-in include_legacy_prior still works when explicitly requested
+            tdir_leg = build_task(
+                "unit-check-legacy",
+                focus_lens="open",
+                include_legacy_prior=True,
+                timeout_override=600,
+                output_root=out_root,
+            )
+            self.assertTrue((tdir_leg / "environment" / "prior" / "MainChecklist.md").exists())
+            self.assertTrue((tdir_leg / "environment" / "prior" / "Plan-GEECatalogSurvey.md").exists())
 
     def test_build_task_carries_forward_prev_submission_and_ref_sessions(self) -> None:
         with tempfile.TemporaryDirectory() as td:
