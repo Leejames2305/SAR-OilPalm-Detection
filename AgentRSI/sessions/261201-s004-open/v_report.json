@@ -1,0 +1,170 @@
+{
+  "epoch": 2,
+  "split_sha256": "33a6f5fe8a18e90acf4fa69781ac6ab4e1ef37131ded1d64443bd57751ea0f4a",
+  "status": "ok",
+  "submission_valid": true,
+  "error": null,
+  "runtime_sec": 33.507,
+  "composite": {
+    "score": 0.19842800715361952,
+    "delta_vs_incumbent": {
+      "comp_delta": 0.020074742620974573,
+      "ci_low": 0.0029105167489344996,
+      "ci_high": 0.03813692152097655,
+      "n_valid_draws": 1000,
+      "n_requested_draws": 1000
+    },
+    "delta_vs_coords": {
+      "comp_delta": 0.157126212078832,
+      "ci_low": 0.0919329857680432,
+      "ci_high": 0.21711042464160465,
+      "n_valid_draws": 1000,
+      "n_requested_draws": 1000
+    }
+  },
+  "estates": {
+    "AirHitam": {
+      "pr_auc": 0.1732589231249255,
+      "prevalence": 0.07142857142857142,
+      "pr_auc_lift": 0.10183035169635407,
+      "recall_at_25": 0.5625,
+      "enrichment_top10": 1.6666666666666665,
+      "roc_auc": 0.6938768696581196,
+      "n_scored": 672,
+      "n_pos": 48,
+      "delta_vs_incumbent": {
+        "delta": 0.02975931560987241,
+        "ci_low": -0.014729094192284692,
+        "ci_high": 0.07490620757440869
+      },
+      "delta_vs_coords": {
+        "delta": 0.07622338394094345,
+        "ci_low": -0.01444696532350266,
+        "ci_high": 0.1967646789549717
+      },
+      "incumbent_v_pr_auc": 0.14349960751505308,
+      "coords_v_pr_auc": 0.09703553918398204
+    },
+    "Palong": {
+      "pr_auc": 0.46296953699739984,
+      "prevalence": 0.15728476821192053,
+      "pr_auc_lift": 0.30568476878547934,
+      "recall_at_25": 0.5684210526315789,
+      "enrichment_top10": 3.410526315789474,
+      "roc_auc": 0.817247440802399,
+      "n_scored": 604,
+      "n_pos": 95,
+      "delta_vs_incumbent": {
+        "delta": 0.00025977371410018657,
+        "ci_low": -0.01245847218007107,
+        "ci_high": 0.01569360767109563
+      },
+      "delta_vs_coords": {
+        "delta": 0.19152170799535673,
+        "ci_low": 0.08791242362440696,
+        "ci_high": 0.2746315318716177
+      },
+      "incumbent_v_pr_auc": 0.46270976328329966,
+      "coords_v_pr_auc": 0.2714478290020431
+    },
+    "Serting": {
+      "pr_auc": 0.2827509798320718,
+      "prevalence": 0.09498207885304659,
+      "pr_auc_lift": 0.1877689009790252,
+      "recall_at_25": 0.660377358490566,
+      "enrichment_top10": 3.1698113207547176,
+      "roc_auc": 0.8101251634597422,
+      "n_scored": 558,
+      "n_pos": 53,
+      "delta_vs_incumbent": {
+        "delta": 0.030205138538951126,
+        "ci_low": 0.009151531409891509,
+        "ci_high": 0.06063819933640195
+      },
+      "delta_vs_coords": {
+        "delta": 0.20363354430019587,
+        "ci_low": 0.07826122830090335,
+        "ci_high": 0.3232935334462022
+      },
+      "incumbent_v_pr_auc": 0.2525458412931207,
+      "coords_v_pr_auc": 0.07911743553187595
+    }
+  },
+  "datasets_audit": {
+    "exists": true,
+    "valid": true,
+    "total_mb": 43.847,
+    "datasets": {
+      "alphaearth": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 387,
+        "nans": 0
+      },
+      "dino_sar": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 323,
+        "nans": 0
+      },
+      "environment": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 32,
+        "nans": 0
+      },
+      "gee_canopy": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 49,
+        "nans": 0
+      },
+      "gee_quality": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 20,
+        "nans": 0
+      },
+      "optical_jitter": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 7,
+        "nans": 0
+      },
+      "satlas": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 147,
+        "nans": 0
+      },
+      "temporal_optical": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 153,
+        "nans": 0
+      },
+      "triage_v12": {
+        "file": "features.parquet",
+        "rows": 7220,
+        "cols": 109,
+        "nans": 0
+      }
+    },
+    "errors": []
+  },
+  "pip_freeze": [
+    "cloudpickle==3.1.3",
+    "joblib==1.6.0",
+    "lightgbm==4.7.0",
+    "narwhals==2.29.0",
+    "numpy==2.5.5",
+    "pandas==3.1.1",
+    "pyarrow==26.0.1",
+    "python-dateutil==4.0.0",
+    "PyYAML==6.0.3",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "threadpoolctl==3.8.0",
+    "tzdata==2026.6"
+  ]
+}

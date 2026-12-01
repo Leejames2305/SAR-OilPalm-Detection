@@ -2,7 +2,7 @@
   "schema_version": 1,
   "epoch": 2,
   "split_sha256": "33a6f5fe8a18e90acf4fa69781ac6ab4e1ef37131ded1d64443bd57751ea0f4a",
-  "t_attempts_used": 3,
+  "t_attempts_used": 4,
   "t_attempt_budget": 20,
   "kill_switch": false,
   "daily_spend_usd": {
@@ -10,7 +10,7 @@
     "2026-11-24": 1.829948,
     "2026-11-25": 8.427393,
     "2026-11-27": 11.618195,
-    "2026-12-01": 10.405938
+    "2026-12-01": 13.561926
   },
   "incumbent": {
     "id": "261127-s016-open",
@@ -377,6 +377,23 @@
       "promoted": false,
       "cost_usd": 3.7432144000000007,
       "collected_at": "2026-12-01T06:36:44+00:00"
+    },
+    "261201-s004-open": {
+      "session_id": "261201-s004-open",
+      "job_id": "2026-12-01__14-52-20",
+      "parent_id": "261201-s003-open",
+      "epoch": 2,
+      "dry_session": false,
+      "status": "ok",
+      "submission_valid": true,
+      "v_score": 0.19842800715361952,
+      "v_delta_vs_incumbent": 0.020074742620974573,
+      "gate_passed": false,
+      "t_comp_delta": 0.024917067774186525,
+      "t_ci_low": -0.0023783669551670035,
+      "promoted": false,
+      "cost_usd": 3.155987600000001,
+      "collected_at": "2026-12-01T07:30:52+00:00"
     }
   }
 }

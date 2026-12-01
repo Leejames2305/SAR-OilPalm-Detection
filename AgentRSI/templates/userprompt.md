@@ -1,19 +1,21 @@
 ## User Prompt (Manual Researcher Observations & Guidance)
 
-> **Note:** This section is a **manual user prompt** written directly by the researcher (not an automated handoff). It shares user-side observations from reviewing `261201-s002-open` as light guidance — treat these as leads to investigate and test empirically on Epoch 2's `L_labelled.csv`, `unlabelled.csv`, and M7 `V`, rather than rigid prescriptions.
+> **Note:** This section is a **manual user prompt** written directly by the researcher (not an automated handoff). It shares user-side observations from comparing `261201-s002-open` and `261201-s003-open` as light guidance — treat these as leads to investigate and test empirically on Epoch 2's `L_labelled.csv`, `unlabelled.csv`, and M7 `V`, while keeping full freedom to explore your own hypotheses.
 
-### Observations From `261201-s002-open`
+### Observations Comparing `s002` and `s003`
 
-`261201-s002-open` was a very encouraging step forward: pairing multi-year `temporal_optical` features with a unified `LightGBM + ridge` hybrid and bounded stand-regime profiles pushed composite `V` to `+0.1991` (`+0.0207` over Epoch 2 incumbent `s016`), with strong `V` gains on both `AirHitam` (`+0.1084`) and `Serting` (`+0.1995`) and healthy `AirHitam` tail safety (`Spearman(score, -NDVI) = +0.466`). However, it was still **not promoted**, and two patterns in `s002`'s own `L`/`V` diagnostics stand out:
+Looking side-by-side at `261201-s002-open` (staged under `/app/prior/ref_sessions/261201-s002-open/`) and `261201-s003-open` (`/app/prior/prev_submission/`), both runs made real progress on Epoch 2 — yet neither has been promoted, and their complementary strengths stand out clearly on `L` and `V`:
 
-1. **`Palong` regression and paired-block variance:**
-   - While `AirHitam` and `Serting` climbed nicely on `V`, `Palong` dipped slightly below incumbent (`-0.0161` on `V`) with wide block-to-block uncertainty (`V` paired CI `[-0.072, +0.056]`), and the overall paired block-bootstrap interval on `L` also crossed zero.
-   - It is worth investigating *why* the current nonlinear branch / profile choice behaves noisily on `context_rich` stands like `Palong` — and whether a more stable hybrid balance, cleaner regularization, or better calibration can hold (or improve) `Palong` while narrowing paired-block variance across all three estates.
+1. **`s003`'s bounded `tanh` trust-region solved `Palong`'s instability and tightened paired uncertainty — at the cost of damping `Serting` and `AirHitam`:**
+   - On `V`, `s003` lifted `Palong` right back onto the incumbent (`+0.3055` vs `s002`'s `-0.0161` dip), narrowed `Palong`'s paired-block CI sharply (`[-0.020, +0.031]` vs `[-0.072, +0.056]`), and pushed the composite `V` bootstrap lower bound strictly above zero (`+0.0015`) with all three estates improving (`3/3`).
+   - At the same time, compared with `s002`, `s003` surrendered noticeable `V` upside on both `Serting` (`+0.1995 → +0.1805`, `-0.019`) and `AirHitam` (`+0.1084 → +0.0985`, `-0.010`).
 
-2. **Regime-dependent behavior of `temporal_optical`:**
-   - In `s002`'s locked `V7 − V9` ablation, `temporal_optical` appeared to help `Palong` (`+0.0258` V) and `Serting` (`+0.0115` V) while slightly hurting `AirHitam` (`-0.0207` V).
-   - That asymmetry is an interesting clue: multi-year optical dynamics may interact differently with mature closed canopies (`AirHitam`) versus younger or more heterogeneous stands (`Serting`, `Palong`). Exploring how temporal signal is represented, filtered, or weighted across stand regimes — alongside any fresh ideas you see in the data — could help lift all three estates together rather than trading them off.
+2. **A subtle clue noted in `s003`'s own `HANDOFF.md`:**
+   - `s003` computed its trust-region weight `w = 1 / max(1, E / 3)` using **in-sample** training top-decile enrichment `E` of the anchor, and candidly noted that *"in-sample `E` can be wrongly confident."*
+   - On estates with fewer labelled blocks or higher in-sample anchor optimism (like `Serting`), an overconfident *in-sample* `E` shrinks `w` tightly and may choke off legitimate improvements from the adapted hybrid — whereas on genuinely high-skill estates (like `Palong`), a tighter trust-region around the anchor is genuinely protective.
+   - It looks well worth investigating **out-of-fold (block-disjoint) anchor confidence** (e.g., `E_oof`, OOF AP lift, or regime-dependent trust-region radius) — or alternative low-variance calibration / blending mechanisms — to see whether you can **keep `s003`'s tight, stable `Palong` behavior while recovering (or surpassing) `s002`'s `Serting` and `AirHitam` upside!**
 
-### Direction for This Run
+3. **Room to push beyond pure blending if you spot new signal:**
+   - Feel free to also inspect *where* the remaining ranking headroom lives on `AirHitam`, `Palong`, and `Serting` — whether through cleaner profile parameterization, better use of `temporal_optical` across regimes, or any genuinely fresh covariate/modeling mechanism you uncover (dead-end `s003` tables were trimmed so `/app/datasets/` is back down to `39 MB` across the 7 core tables).
 
-You have full research freedom from `261201-s002-open` (note that dead-end `s002` feature tables were trimmed from `/app/datasets/` so you have plenty of headroom under `128 MB` alongside the 7 retained tables including `temporal_optical`). Keep the unified-pipeline + bounded-profile discipline, validate ideas thoroughly on Epoch 2 `L` spatial CV and repeated blocks before spending M7 `score_v` queries (no per-estate `V` sweeps), and aim for a clean, low-variance improvement over `/app/incumbent/` across all three estates.
+Keep the unified-pipeline + bounded-profile discipline, validate cleanly on Epoch 2 `L` spatial CV and repeated whole-block splits before spending M7 `score_v` queries (no per-estate `V` sweeps), and preserve `AirHitam` `unlabelled.csv` tail safety.
