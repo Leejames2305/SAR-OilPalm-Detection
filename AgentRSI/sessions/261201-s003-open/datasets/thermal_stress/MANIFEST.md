@@ -1,0 +1,5 @@
+# Landsat canopy temperature context (exploratory)
+
+Sources: LANDSAT/LC08/C02/T1_L2 and LC09, L2SP scenes; Jan1–Nov15 each of 2023–2026. QA_PIXEL bits0–5 and QA_RADSAT rejected. ST_B10*.00341802+149 Kelvin, minus273.15 Celsius; delta subtracts each scene's estate ROI median at100m. Temporal p50/p80 absolute/relative temperature, NDVI/NDMI from surface reflectance SR*.0000275-.2 and valid thermal counts. reduceRegions(mean) at30m EPSG32648. Thermal native information is much coarser than30m; no crown-resolution claim. Missing pixels use covariate-only estate-year median, or0 when the entire estate is unavailable. Palong has no thermal support (2664trees); temperature covariates are constant there and cannot provide information. This extraction is exploratory, not accepted as disease-specific signal. Full missing summary is in report/thermal_extract.log.
+
+7220exact keys,39columns, zero duplicate keys/NaNs/nonfinite/forbidden names. No label used. Reproduce extract.py with authorized GEE. Source: https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2

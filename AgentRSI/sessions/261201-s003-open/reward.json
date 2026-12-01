@@ -1,0 +1,10 @@
+{
+  "score": 0.19480855283117324,
+  "v_lift_AirHitam": 0.09845524550584944,
+  "v_lift_Palong": 0.3054741640397798,
+  "v_lift_Serting": 0.18049624894789046,
+  "v_delta_vs_incumbent": 0.01645528829852826,
+  "v_delta_vs_coords": 0.1535067577563857,
+  "submission_valid": 1,
+  "runtime_sec": 30.122
+}
