@@ -1,0 +1,7 @@
+# Native20m pigment/red-edge shape, matched2025/2026
+
+COPERNICUS/S2_SR_HARMONIZED plus CloudScore+, April15–August15 in2025/2026. SCL4–7 retained, cloudiness<85%, cs_cdf>=.65 median-of-image-indices; fallback same-window SCL-only median. 10m bands average to common EPSG32648/20m before mixing with native20m red-edge/SWIR (bilinear common grid).20m reduceRegions(mean). No resolution enhancement.
+
+CIred=B7/B5-1; CIgreen=B8/B3-1; MTCI=(B6-B5)/(B5-B4), clipped[-2,10]; REIP fraction=((B4+B7)/2-B5)/(B6-B5), clipped[-1,3] (dimensionlessfraction, not wavelength); SIPI=(B8-B2)/(B8-B4), PSRI=(B4-B2)/B6, clipped[-2,5]; MCARI=((B5-B4)-.2*(B5-B3))*(B5/B4); TCARI=3*((B5-B4)-.2*(B5-B3)*(B5/B4)); OSAVI=1.16*(B8-B4)/(B8+B4+.16); NDRE5/6/7=(B8A-B5/6/7)/(B8A+B5/6/7); rededge_slope=B7-B5; swir_ratio=(B11-B12)/(B11+B12); blue_red=B2/B4; green_red=B3/B4. Reflectances=DN/10000. Denominators floor.01 for ratios/normalized differences. Per-index median, median-minus40m focalmean local contrast,strict25–75IQR(fallback0),and2026minus2025. Formulas are pigment/structure proxies, not pathogen-specific biomarkers.
+
+7220x147 exactestate/Long/Lat, zeroNaNs/duplicates, no forbidden columns. No labels or fitted outputs. extract.py reproduces viaEE; raw extraction shards remain underreport/provenance/pigment. Later runtime table only. Sampling20m means adjacent palms share pixels and40mcontext may overlap block boundaries; coarser/buffer holdouts required.

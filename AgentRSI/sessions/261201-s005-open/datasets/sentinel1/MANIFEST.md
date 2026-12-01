@@ -1,0 +1,7 @@
+# Independent C-band microwave seasonal/yearly covariates
+
+COPERNICUS/S1_GRD,IW mode,VV/VH,ascending anddescending separated.2025/2026 April15–July15 andAugust15–November15(exclusiveend). VV/VH areEarthEngine calibratedterrain-corrected backscatterdB, notconvertedagain; maskVV>-35,VH>-40,incidence30–46degrees. No additionalthermalnoise,bordernoiseor radiometricterrainflattening beyondcataloguepreprocessing. Specklereduced by multiscene temporalmedian; source10mpixels,samplingEPSG32648/10m. Groundresolution remainslimited.
+
+VV,VH,ratio=VH-VVdB,RVI=4*linearVH/(linearVV+linearVH),span=10log10(linearVV+linearVH). Perperiodmedianpoint,medianminus40mcircularfocalmeancontrast,temporalSD,count.2026lateminusearlyseasonchanges and2026minus2025annualchanges forbothperiodsandpasses.0.5RVIpolarimetricmeaning dependsassumptions; thesearegenericstructural/moistureproxies,notpathogenlabels. Periodscene countsauditedinreport/sentinel1_extraction.log. No class-dependent selection.
+
+7220x221 exactoriginalestate/Long/Latkeys,zeroNaNs/duplicates/nonfinite, no forbidden columns. extract.py reproducesEE preparation;rawshardsinreport/provenance/sentinel1. No labelsorfittedpredictions; runtimeusesofflineper-tree tableonly.40mcontextcanoverlap80mblockboundaries;coarseandbuffercontrolsrequired. Retrospective throughNovember15; noJune-timeforecastclaim. Source https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD .

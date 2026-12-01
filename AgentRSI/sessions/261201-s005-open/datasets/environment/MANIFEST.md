@@ -1,0 +1,5 @@
+# Terrain and land-cover context, session261201-s004-open
+
+Keys are all7220 original exact estate/Long/Lat coordinates from L_labelled.csv and unlabelled.csv; labels are not read into features. COPERNICUS/DEM/GLO30 mosaic in EPSG32648, native30m: elevation, slope, aspect sine/cosine, topographic position and SD within60/150m. Derivatives use30m projected default grid; sampling10m adds no terrain resolution.
+
+GOOGLE/DYNAMICWORLD/V1 mean probabilities trees/grass/flooded_vegetation/crops/built/bare/water in April15–August15 of2023 and2026; 2026minus2023 changes. Native10m probabilities are model outputs and may encode management, vigor and classifier biases, not verified disease or stand age. Initial2020 window was nearly all missing and is excluded entirely. Zero NaNs retained; per-estate missing diagnostics archived in report/provenance/environment. No labels, fitted target scores or block fields. Data extraction uses EE offline-preparation only, reproducible via extract.py; fit_predict stays offline. Wider footprint terrain tested under coarse and buffered spatial holdouts if selected.
