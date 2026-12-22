@@ -2,8 +2,9 @@
 """Shared KML writer for label-point datasets (id, Long, Lat, Class).
 
 Generates a KML document with one folder per Class and per-class placemark
-styling (coloured circle icons). Points are expected in WGS84 decimal degrees
-(EPSG:4326), ready for import into Google Earth Web (Projects -> Import).
+styling (omitting <Icon> so Google Earth renders its clean default point marker).
+Points are expected in WGS84 decimal degrees (EPSG:4326), ready for import into
+Google Earth Web (Projects -> Import).
 """
 
 from xml.sax.saxutils import escape
@@ -11,7 +12,6 @@ from xml.sax.saxutils import escape
 import pandas as pd
 
 KML_NS = "http://www.opengis.net/kml/2.2"
-ICON_HREF = "http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png"
 
 
 def _abgr(rgb: str, alpha: str = "ff") -> str:
@@ -42,9 +42,7 @@ def write_kml(df: pd.DataFrame, path, doc_name: str, class_style: dict | None = 
     styles = "\n".join(
         f"""
     <Style id="style_{escape(cls)}">
-      <IconStyle><color>{_abgr(st['icon'])}</color><scale>0.9</scale>
-        <Icon><href>{ICON_HREF}</href></Icon>
-      </IconStyle>
+      <IconStyle><color>{_abgr(st['icon'])}</color><scale>0.9</scale></IconStyle>
       <LabelStyle><scale>0</scale></LabelStyle>
       <BalloonStyle><text><![CDATA[<b>$[name]</b><br/>Class: {escape(cls)}]]></text></BalloonStyle>
     </Style>"""

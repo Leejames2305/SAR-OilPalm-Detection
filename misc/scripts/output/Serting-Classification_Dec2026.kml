@@ -3,25 +3,19 @@
   <Document>
     <name>Serting-Classification_Dec2026</name>
     <Style id="style_Middle">
-      <IconStyle><color>ff23a6f5</color><scale>0.9</scale>
-        <Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
-      </IconStyle>
+      <IconStyle><color>ff23a6f5</color><scale>0.9</scale></IconStyle>
       <LabelStyle><scale>0</scale></LabelStyle>
       <BalloonStyle><text><![CDATA[<b>$[name]</b><br/>Class: Middle]]></text></BalloonStyle>
     </Style>
 
     <Style id="style_Unhealthy">
-      <IconStyle><color>ff2222dd</color><scale>0.9</scale>
-        <Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
-      </IconStyle>
+      <IconStyle><color>ff2222dd</color><scale>0.9</scale></IconStyle>
       <LabelStyle><scale>0</scale></LabelStyle>
       <BalloonStyle><text><![CDATA[<b>$[name]</b><br/>Class: Unhealthy]]></text></BalloonStyle>
     </Style>
 
     <Style id="style_Healthy">
-      <IconStyle><color>ff22cc44</color><scale>0.9</scale>
-        <Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
-      </IconStyle>
+      <IconStyle><color>ff22cc44</color><scale>0.9</scale></IconStyle>
       <LabelStyle><scale>0</scale></LabelStyle>
       <BalloonStyle><text><![CDATA[<b>$[name]</b><br/>Class: Healthy]]></text></BalloonStyle>
     </Style>
